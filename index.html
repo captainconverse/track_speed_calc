@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Track Speed Calculator</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0f0f14;
+      color: #e8e8f0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 16px 60px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #fff;
+    }
+
+    header h1 span {
+      color: #b41007;
+    }
+
+    header p {
+      color: #888;
+      margin-top: 6px;
+      font-size: 0.9rem;
+    }
+
+    .card {
+      background: #1a1a24;
+      border: 1px solid #2a2a3a;
+      border-radius: 16px;
+      padding: 32px;
+      width: 100%;
+      max-width: 480px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #888;
+      margin-bottom: 8px;
+    }
+
+    select, input[type="number"], input[type="text"] {
+      width: 100%;
+      background: #0f0f14;
+      border: 1px solid #2a2a3a;
+      border-radius: 10px;
+      color: #e8e8f0;
+      font-size: 1rem;
+      padding: 12px 14px;
+      outline: none;
+      transition: border-color 0.2s;
+      appearance: none;
+    }
+
+    select:focus, input[type="number"]:focus, input[type="text"]:focus {
+      border-color: #b41007;
+    }
+
+    .time-hint {
+      font-size: 0.75rem;
+      color: #555;
+      margin-top: 6px;
+    }
+
+    select {
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 36px;
+    }
+
+    .field { margin-bottom: 24px; }
+
+    input[type="text"] { font-size: 1.1rem; letter-spacing: 0.04em; }
+
+    button#calc {
+      width: 100%;
+      padding: 14px;
+      background: #b41007;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 0.03em;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    button#calc:hover { background: #b41007; }
+    button#calc:active { transform: scale(0.98); }
+
+    .result {
+      margin-top: 28px;
+      padding: 24px;
+      background: #0f0f14;
+      border: 1px solid #2a2a3a;
+      border-radius: 12px;
+      text-align: center;
+      display: none;
+    }
+
+    .result.visible { display: block; }
+
+    .result .mph-value {
+      font-size: 3.2rem;
+      font-weight: 900;
+      color: #b41007;
+      line-height: 1;
+    }
+
+    .result .mph-unit {
+      font-size: 1rem;
+      color: #888;
+      margin-top: 4px;
+    }
+
+    .result .detail {
+      font-size: 0.82rem;
+      color: #555;
+      margin-top: 12px;
+      line-height: 1.6;
+    }
+
+    .result .detail span { color: #888; }
+
+    .error {
+      margin-top: 16px;
+      padding: 12px 16px;
+      background: #2a1010;
+      border: 1px solid #5a2020;
+      border-radius: 10px;
+      color: #f08080;
+      font-size: 0.85rem;
+      display: none;
+    }
+
+    .error.visible { display: block; }
+
+    .history {
+      width: 100%;
+      max-width: 480px;
+      margin-top: 28px;
+    }
+
+    .history h2 {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #555;
+      margin-bottom: 12px;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-item {
+      background: #1a1a24;
+      border: 1px solid #2a2a3a;
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .history-item .hi-event { font-size: 0.88rem; color: #ccc; }
+    .history-item .hi-time  { font-size: 0.8rem; color: #666; margin-top: 2px; }
+    .history-item .hi-mph   { font-size: 1.2rem; font-weight: 800; color: #b41007; }
+
+    .clear-btn {
+      background: none;
+      border: none;
+      color: #555;
+      font-size: 0.78rem;
+      cursor: pointer;
+      text-decoration: underline;
+      margin-top: 10px;
+      padding: 0;
+    }
+
+    .clear-btn:hover { color: #888; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Track <span>Speed</span> Calculator</h1>
+  <p>Enter your race time to calculate average speed in MPH</p>
+</header>
+
+<div class="card">
+  <div class="field">
+    <label for="event">Event</label>
+    <select id="event">
+      <optgroup label="Sprints">
+        <option value="55">55m Dash (indoor)</option>
+        <option value="60">60m Dash (indoor)</option>
+        <option value="100" selected>100m Dash</option>
+        <option value="200">200m Dash</option>
+        <option value="400">400m Dash</option>
+      </optgroup>
+      <optgroup label="Middle Distance">
+        <option value="800">800m Run</option>
+        <option value="1500">1500m Run</option>
+        <option value="1609.344">Mile Run</option>
+      </optgroup>
+      <optgroup label="Distance">
+        <option value="3000">3000m Run</option>
+        <option value="5000">5000m Run</option>
+        <option value="10000">10,000m Run</option>
+      </optgroup>
+      <optgroup label="Hurdles">
+        <option value="60">60m Hurdles (indoor)</option>
+        <option value="100">100m Hurdles (women)</option>
+        <option value="110">110m Hurdles (men)</option>
+        <option value="300">300m Hurdles</option>
+        <option value="400">400m Hurdles</option>
+      </optgroup>
+      <optgroup label="Steeplechase">
+        <option value="3000">3000m Steeplechase</option>
+      </optgroup>
+      <optgroup label="Relays">
+        <option value="400">4×100m Relay</option>
+        <option value="1600">4×400m Relay</option>
+        <option value="3200">4×800m Relay</option>
+      </optgroup>
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="timeInput">Time</label>
+    <input type="text" id="timeInput" placeholder="e.g. 44  or  44.50  or  1:44.50" autocomplete="off" spellcheck="false">
+    <div class="time-hint">Format: seconds &nbsp;|&nbsp; seconds.hundredths &nbsp;|&nbsp; minutes:seconds.hundredths</div>
+  </div>
+
+  <button id="calc" onclick="calculate()">Calculate MPH</button>
+
+  <div class="error" id="error"></div>
+
+  <div class="result" id="result">
+    <div class="mph-value" id="mphValue">—</div>
+    <div class="mph-unit">miles per hour</div>
+    <div class="detail" id="detail"></div>
+  </div>
+</div>
+
+<div class="history" id="historySection" style="display:none;">
+  <h2>Recent Calculations</h2>
+  <div class="history-list" id="historyList"></div>
+  <button class="clear-btn" onclick="clearHistory()">Clear history</button>
+</div>
+
+<script>
+  const METERS_PER_MILE = 1609.344;
+  const history = [];
+
+  function getEventLabel() {
+    const sel = document.getElementById('event');
+    return sel.options[sel.selectedIndex].text;
+  }
+
+function parseTime(raw) {
+    const s = raw.trim();
+    // M:SS, M:SS.HH, MM:SS, MM:SS.HH
+    const colonMatch = s.match(/^(\d{1,2}):(\d{1,2})(?:\.(\d{1,2}))?$/);
+    if (colonMatch) {
+      const min = parseInt(colonMatch[1]);
+      const sec = parseInt(colonMatch[2]);
+      const hun = colonMatch[3] ? parseInt(colonMatch[3].padEnd(2, '0')) : 0;
+      if (sec >= 60) return null;
+      return (min * 60) + sec + (hun / 100);
+    }
+    // SS or SS.HH
+    const secMatch = s.match(/^(\d{1,3})(?:\.(\d{1,2}))?$/);
+    if (secMatch) {
+      const sec = parseInt(secMatch[1]);
+      const hun = secMatch[2] ? parseInt(secMatch[2].padEnd(2, '0')) : 0;
+      return sec + (hun / 100);
+    }
+    return null;
+  }
+
+  function calculate() {
+    const errorEl  = document.getElementById('error');
+    const resultEl = document.getElementById('result');
+    errorEl.classList.remove('visible');
+    resultEl.classList.remove('visible');
+
+    const distMeters = parseFloat(document.getElementById('event').value);
+    const raw = document.getElementById('timeInput').value;
+
+    if (!raw.trim()) {
+      showError('Please enter a time.');
+      return;
+    }
+
+    const totalSeconds = parseTime(raw);
+
+    if (totalSeconds === null) {
+      showError('Invalid time format. Use: 44  or  44.50  or  1:44.50');
+      return;
+    }
+
+    if (totalSeconds <= 0) {
+      showError('Time must be greater than zero.');
+      return;
+    }
+
+    const distMiles = distMeters / METERS_PER_MILE;
+    const hours     = totalSeconds / 3600;
+    const mph       = distMiles / hours;
+
+    const timeStr    = raw.trim();
+    const eventLabel = getEventLabel();
+
+    document.getElementById('mphValue').textContent = mph.toFixed(2);
+    document.getElementById('detail').innerHTML =
+      `<span>${eventLabel}</span> &bull; ${timeStr} &bull; ${distMeters.toLocaleString()}m (${distMiles.toFixed(4)} mi)`;
+
+    resultEl.classList.add('visible');
+
+    addHistory(eventLabel, timeStr, mph.toFixed(2));
+  }
+
+  function showError(msg) {
+    const el = document.getElementById('error');
+    el.textContent = msg;
+    el.classList.add('visible');
+  }
+
+  function addHistory(event, time, mph) {
+    history.unshift({ event, time, mph });
+    if (history.length > 8) history.pop();
+    renderHistory();
+  }
+
+  function renderHistory() {
+    const section = document.getElementById('historySection');
+    const list    = document.getElementById('historyList');
+
+    if (history.length === 0) {
+      section.style.display = 'none';
+      return;
+    }
+
+    section.style.display = 'block';
+    list.innerHTML = history.map(h => `
+      <div class="history-item">
+        <div>
+          <div class="hi-event">${h.event}</div>
+          <div class="hi-time">${h.time}</div>
+        </div>
+        <div class="hi-mph">${h.mph} <span style="font-size:0.7rem;color:#888;">mph</span></div>
+      </div>
+    `).join('');
+  }
+
+  function clearHistory() {
+    history.length = 0;
+    renderHistory();
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') calculate();
+  });
+</script>
+
+</body>
+</html>
